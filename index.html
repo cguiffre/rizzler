@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rizzler - Learn Gen Z Slang</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .logo {
+            max-width: 250px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .tagline {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .user-setup, .quiz-area, .leaderboard {
+            display: none;
+        }
+
+        .user-setup.active, .quiz-area.active, .leaderboard.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .user-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .user-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: center;
+        }
+
+        .user-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .user-card h3 {
+            font-size: 1.2em;
+            margin-bottom: 5px;
+        }
+
+        .user-card p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            margin-top: 10px;
+        }
+
+        .meters {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            gap: 20px;
+        }
+
+        .meter {
+            flex: 1;
+            text-align: center;
+        }
+
+        .meter-label {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .meter-visual {
+            font-size: 4em;
+            margin: 10px 0;
+            filter: grayscale(70%);
+            transition: filter 0.5s, transform 0.5s;
+        }
+
+        .meter-visual.active {
+            filter: grayscale(0%);
+            transform: scale(1.2);
+        }
+
+        .meter-bar {
+            background: #e0e0e0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .meter-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .boomer-fill {
+            background: linear-gradient(90deg, #f5576c 0%, #f093fb 100%);
+        }
+
+        .zoomer-fill {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .quiz-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .word-display {
+            text-align: center;
+            font-size: 3em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-transform: lowercase;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .choice:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .choice.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .choice.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .choice-def {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .choice-example {
+            font-style: italic;
+            color: #666;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .nav-buttons button {
+            flex: 1;
+            margin-top: 0;
+        }
+
+        .quiz-nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .quiz-nav-buttons button {
+            flex: 1;
+            margin-top: 0;
+        }
+
+        .leaderboard-content {
+            display: flex;
+            gap: 30px;
+        }
+
+        .leaderboard-column {
+            flex: 1;
+        }
+
+        .leaderboard-column h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .leaderboard-column.boomers h2 {
+            background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+        }
+
+        .leaderboard-column.zoomers h2 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .leaderboard-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rank {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #667eea;
+            margin-right: 10px;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: bold;
+        }
+
+        .user-identity {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .score {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .leaderboard-content {
+                flex-direction: column;
+            }
+
+            .meters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><img src="https://i.imgur.com/J0pVgoB.png" alt="Rizzler" class="logo"></h1>
+        <p class="tagline">Bridge the generational gap, one slang word at a time</p>
+
+        <!-- User Selection/Creation -->
+        <div class="user-setup active" id="userSetup">
+            <div id="userListContainer"></div>
+            <button onclick="showNewUserForm()">Create New User</button>
+            
+            <div id="newUserForm" style="display:none; margin-top: 20px;">
+                <h2 style="margin-bottom: 20px;">Create Your Profile</h2>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="fullName" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label>I Identify As</label>
+                    <select id="identity">
+                        <option value="Gen A">Gen A (Alpha)</option>
+                        <option value="Zoomer">Zoomer (Gen Z)</option>
+                        <option value="Millennial">Millennial (Gen Y)</option>
+                        <option value="Gen MTV">Gen MTV (Gen X)</option>
+                        <option value="Boomer">Boomer (Baby Boomer)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Gen Nickname</label>
+                    <input type="text" id="nickname" placeholder="Your cool nickname">
+                </div>
+                <button onclick="createUser()">Start Learning!</button>
+                <button class="btn-secondary" onclick="cancelNewUser()">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Quiz Area -->
+        <div class="quiz-area" id="quizArea">
+            <div class="meters">
+                <div class="meter">
+                    <div class="meter-label">Boomer Meter</div>
+                    <div class="meter-visual" id="boomerVisual"><img src="https://i.imgur.com/kj9CRdY.png" alt="Boomer" style="width: 80px; height: 80px;"></div>
+                    <div class="meter-bar">
+                        <div class="meter-fill boomer-fill" id="boomerBar" style="width: 0%;">
+                            <span id="boomerScore">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="meter">
+                    <div class="meter-label">Zoomer Meter</div>
+                    <div class="meter-visual" id="zoomerVisual"><img src="https://i.imgur.com/dCNkJQC.png" alt="Zoomer" style="width: 80px; height: 80px;"></div>
+                    <div class="meter-bar">
+                        <div class="meter-fill zoomer-fill" id="zoomerBar" style="width: 0%;">
+                            <span id="zoomerScore">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <div class="word-display" id="wordDisplay"></div>
+                <div class="choices" id="choicesContainer"></div>
+            </div>
+
+            <div class="quiz-nav-buttons">
+                <button onclick="previousWord()">← Previous</button>
+                <button onclick="nextWord()">Next →</button>
+            </div>
+
+            <div class="nav-buttons">
+                <button onclick="showLeaderboard()">View Leaderboard</button>
+                <button class="btn-secondary" onclick="switchUser()">Switch User</button>
+            </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="leaderboard" id="leaderboard">
+            <h2 style="text-align: center; margin-bottom: 30px;">Leaderboard</h2>
+            <div class="leaderboard-content">
+                <div class="leaderboard-column boomers">
+                    <img src="https://i.imgur.com/kj9CRdY.png" alt="Boomer" style="width: 60px; height: 60px; display: block; margin: 0 auto 15px;">
+                    <h2>Boomers</h2>
+                    <div id="boomersList"></div>
+                </div>
+                <div class="leaderboard-column zoomers">
+                    <img src="https://i.imgur.com/dCNkJQC.png" alt="Zoomer" style="width: 60px; height: 60px; display: block; margin: 0 auto 15px;">
+                    <h2>Zoomers</h2>
+                    <div id="zoomersList"></div>
+                </div>
+            </div>
+            <button onclick="backToQuiz()" style="margin-top: 20px;">Back to Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // Gen Z Slang Database
+        const slangDatabase = [
+            {word: "Ate", real: "Did it exceptionally well; crushed it.", realEx: "She ate that demo—no crumbs.", fake1: "Literally ate lots of food.", fake1Ex: "After three tacos he 'ate'.", fake2: "Stole credit ('ate your lunch').", fake2Ex: "He ate my idea in stand-up.", fake3: "Rated 8/10.", fake3Ex: "The sequel ate—solid eight."},
+            {word: "Bet", real: "'Sounds good' / 'I'm in.'", realEx: "Bowling after work? Bet.", fake1: "'Maybe; not sure.'", fake1Ex: "Bet—I'll think about it.", fake2: "Only about gambling.", fake2Ex: "You said bet, so $20?", fake3: "Means 'better.'", fake3Ex: "That plan is bet than mine."},
+            {word: "Bussin'", real: "Extremely good, esp. food.", realEx: "This chili is bussin'.", fake1: "Super busy.", fake1Ex: "Can't talk, I'm bussin' tonight.", fake2: "Dancing hard.", fake2Ex: "The floor was bussin'.", fake3: "Bus-related content.", fake3Ex: "Transit memes are bussin'."},
+            {word: "Cap / no cap", real: "Cap = lie; no cap = for real.", realEx: "It launched in a week—no cap.", fake1: "Cap = bragging.", fake1Ex: "He was capping his title.", fake2: "No cap = no hats allowed.", fake2Ex: "Dress code says no cap.", fake3: "Cap = exaggeration but harmless.", fake3Ex: "It's just playful cap."},
+            {word: "Rizz", real: "Charisma; effective charm.", realEx: "He negotiated with pure rizz.", fake1: "A pickup line script.", fake1Ex: "Teach me that rizz.", fake2: "Short for 'resignation.'", fake2Ex: "I'll file my rizz.", fake3: "A hairstyle.", fake3Ex: "That fade has rizz."},
+            {word: "Delulu", real: "Playfully delusional confidence.", realEx: "Delulu plan: win with vibes alone.", fake1: "Depressed/low energy.", fake1Ex: "Too delulu to go out.", fake2: "Sleep-deprived silly.", fake2Ex: "All-nighter got me delulu.", fake3: "Daydreaming.", fake3Ex: "I zoned—pure delulu."},
+            {word: "Drip", real: "Exceptional style/fit.", realEx: "Casual Friday, CEO had drip.", fake1: "Only jewelry.", fake1Ex: "No chains? No drip.", fake2: "Sweat.", fake2Ex: "Gym gave me drip.", fake3: "Expensive brand logos only.", fake3Ex: "Thrifted? Then no drip."},
+            {word: "Sus", real: "Suspicious; shady.", realEx: "That DM looks sus.", fake1: "Surprised.", fake1Ex: "Gift arrived—I'm sus.", fake2: "Serious/'sustained.'", fake2Ex: "He's in sus pain.", fake3: "Susceptible.", fake3Ex: "She's sus to flu."},
+            {word: "Slay", real: "Execute flawlessly; impress.", realEx: "You slayed the board read.", fake1: "Roast someone.", fake1Ex: "He slayed the intern.", fake2: "Only kill (in games).", fake2Ex: "We slayed two bosses.", fake3: "Overdress.", fake3Ex: "Full tux? You slay."},
+            {word: "Mid", real: "Meh; mediocre.", realEx: "The reboot was mid.", fake1: "Ad between videos.", fake1Ex: "Hate those mids.", fake2: "Midnight aesthetic.", fake2Ex: "Room is mid vibes.", fake3: "Middle class.", fake3Ex: "Their family's mid."},
+            {word: "Glow-up", real: "Major positive transformation.", realEx: "Post-leave glow-up—new cut, new role.", fake1: "Only lighting trick.", fake1Ex: "Ring light = glow-up.", fake2: "Strictly skincare.", fake2Ex: "Retinol is my glow-up.", fake3: "Puberty only.", fake3Ex: "It's a teen glow-up."},
+            {word: "Tea", real: "Gossip; juicy info.", realEx: "Spill the tea about karaoke.", fake1: "Only truth, no gossip.", fake1Ex: "Court-approved tea.", fake2: "Literal beverage.", fake2Ex: "This tea is piping.", fake3: "Advice.", fake3Ex: "Drop some tea for grads."},
+            {word: "Low-key", real: "Slightly; subtly; on the down-low.", realEx: "Low-key proud we shipped.", fake1: "Sad.", fake1Ex: "Feeling low-key today.", fake2: "Musical key.", fake2Ex: "Keep it low key in G.", fake3: "Secret/illegal.", fake3Ex: "That's low-key behavior."},
+            {word: "Yeet", real: "Throw with force; excited exclamation.", realEx: "He yeeted the busted mouse.", fake1: "Delete carefully.", fake1Ex: "I yeeted it to trash.", fake2: "Place gently.", fake2Ex: "Yeet the vase on the shelf.", fake3: "Run away.", fake3Ex: "We yeeted from the party."},
+            {word: "GOAT", real: "Greatest Of All Time.", realEx: "Serena is the GOAT.", fake1: "Any goat reference.", fake1Ex: "Beard = GOAT.", fake2: "'Good on a Tuesday.'", fake2Ex: "Meeting was GOAT.", fake3: "'Group Of Agile Teams.'", fake3Ex: "Join the GOAT."},
+            {word: "Vibe check", real: "Quick read of mood/fit.", realEx: "Vibe check before brainstorm: are we good?", fake1: "Outfit inspection.", fake1Ex: "Mirror selfie vibe check.", fake2: "Phone vibration test.", fake2Ex: "Run a vibe check in Settings.", fake3: "Background check.", fake3Ex: "HR ran a vibe check."},
+            {word: "Beige flag", real: "Odd quirk; not a deal-breaker.", realEx: "His beige flag: alphabetized condiments.", fake1: "Early green flag.", fake1Ex: "Loves spreadsheets—beige flag!", fake2: "Small red flag.", fake2Ex: "Chews loud: beige.", fake3: "Boredom warning at beaches.", fake3Ex: "Beige flags posted today."},
+            {word: "Looksmaxxing", real: "Deliberately improving appearance.", realEx: "Sleep, skincare—budget looksmaxxing.", fake1: "Filters only.", fake1Ex: "New filter = looksmaxx.", fake2: "Photoshop skills.", fake2Ex: "I looksmaxxed in post.", fake3: "Gym bulking only.", fake3Ex: "Looksmaxx season: chest day."},
+            {word: "Brain rot", real: "Overconsumed content burnout.", realEx: "Capybara edits gave me brain rot.", fake1: "Medical impairment.", fake1Ex: "Doc says brain rot.", fake2: "Writer's block.", fake2Ex: "Deadline brain rot.", fake3: "Dumbed-down humor.", fake3Ex: "This show is brain rot."},
+            {word: "Girl dinner", real: "Snack-plate, low-effort meal trend.", realEx: "Crackers, olives—girl dinner.", fake1: "Women-only dinner.", fake1Ex: "RSVP to girl dinner.", fake2: "Any charcuterie.", fake2Ex: "Hotel girl dinner $38.", fake3: "Dessert-only.", fake3Ex: "Cake counts as girl dinner."},
+            {word: "Based", real: "Confidently authentic; not pandering.", realEx: "Unpopular take, still based.", fake1: "'Based on true events.'", fake1Ex: "It's based, so factual.", fake2: "Plain/basic.", fake2Ex: "That fit is based.", fake3: "Location-based.", fake3Ex: "Pricing is based on ZIP."},
+            {word: "Cringe", real: "Causes second-hand embarrassment.", realEx: "That brand joke was cringe.", fake1: "Scary.", fake1Ex: "Horror was cringe.", fake2: "A comedy genre.", fake2Ex: "I watch cringe shows.", fake3: "Childish.", fake3Ex: "Cartoons are cringe."},
+            {word: "Simp", real: "Over-deferential toward a crush/celeb.", realEx: "Donated rent money? Simp move.", fake1: "Simpleton.", fake1Ex: "Don't be a simp.", fake2: "Loyal partner.", fake2Ex: "He's a simp husband.", fake3: "Super fan in general.", fake3Ex: "Sports simp here."},
+            {word: "Stan", real: "Obsessive fan; also 'to support.'", realEx: "I stan libraries.", fake1: "Casual viewer.", fake1Ex: "Two episodes = stan.", fake2: "One-night stand.", fake2Ex: "College stan.", fake3: "Ticket scalper.", fake3Ex: "Talk to the stan."},
+            {word: "Ship", real: "Support a romantic pairing.", realEx: "I ship those teammates.", fake1: "Mail an item.", fake1Ex: "We'll ship your crush.", fake2: "Officially dating.", fake2Ex: "We're shipped now.", fake3: "End a relationship.", fake3Ex: "Time to ship him out."},
+            {word: "Salty", real: "Bitter; annoyed.", realEx: "He got salty after QA.", fake1: "Tough like a sailor.", fake1Ex: "Old gym bros are salty.", fake2: "Thirsty/flirty.", fake2Ex: "She's salty tonight.", fake3: "Sweaty.", fake3Ex: "After stairs I'm salty."},
+            {word: "Ghost", real: "Disappear/ignore messages.", realEx: "He ghosted after 'let's chat.'", fake1: "Lurk but answer later.", fake1Ex: "I ghost until Friday.", fake2: "Mute a chat.", fake2Ex: "Ghosted the thread.", fake3: "Leave a group.", fake3Ex: "We ghosted Slack."},
+            {word: "Snack", real: "Attractive person.", realEx: "New headshot—total snack.", fake1: "Small eater.", fake1Ex: "He's a snack guy.", fake2: "Short person.", fake2Ex: "Fun-size = snack.", fake3: "Good cook.", fake3Ex: "He's a snack chef."},
+            {word: "Bougie/Boujee", real: "Fancy/aspirational vibe (maybe snobby).", realEx: "Paper plates, bougie napkins.", fake1: "French for candle.", fake1Ex: "Light a bougie.", fake2: "Specific brand only.", fake2Ex: "No Chanel? Not boujee.", fake3: "Rich person exclusively.", fake3Ex: "Only CEOs are bougie."},
+            {word: "Out of pocket", real: "Out of line; inappropriate.", realEx: "Friday 5-pm meeting is out of pocket.", fake1: "Paying personally.", fake1Ex: "Travel was out of pocket.", fake2: "Unreachable.", fake2Ex: "I'm out of pocket till 2.", fake3: "No budget available.", fake3Ex: "We're out of pocket this quarter."},
+            {word: "It's giving…", real: "'It evokes/reads as …'", realEx: "New logo? It's giving fintech.", fake1: "Donating.", fake1Ex: "It's giving to charity.", fake2: "Causing anxiety.", fake2Ex: "Layout is giving me stress.", fake3: "Literally gifting.", fake3Ex: "It's giving a gift."},
+            {word: "Snatched", real: "Looking very on point.", realEx: "Waist snatched, then the mic.", fake1: "Kidnapped.", fake1Ex: "He looked snatched after Uber.", fake2: "Stole a partner.", fake2Ex: "She snatched her man.", fake3: "Got a bargain.", fake3Ex: "Shoes were snatched—$10!"},
+            {word: "Hits different", real: "Feels uniquely good vs. usual.", realEx: "Friday coffee hits different.", fake1: "Plays louder.", fake1Ex: "Turn it up to hit different.", fake2: "Punches harder.", fake2Ex: "That pillow hits different.", fake3: "Feels nostalgic only.", fake3Ex: "Old songs hit different."},
+            {word: "Touch grass", real: "Log off; go outside; get real.", realEx: "Close Twitter and touch grass.", fake1: "Eco-living habit.", fake1Ex: "I touch grass to go green.", fake2: "Barefoot 'grounding.'", fake2Ex: "Morning grass-touch.", fake3: "Yardwork.", fake3Ex: "Weekend touch grass duty."},
+            {word: "High-key", real: "Very/obviously; openly.", realEx: "I'm high-key excited.", fake1: "Photography lighting.", fake1Ex: "We need high key here.", fake2: "Super secret.", fake2Ex: "Keep this high-key.", fake3: "High note in music.", fake3Ex: "Hit the high key."},
+            {word: "Soft launch", real: "Subtle partner reveal.", realEx: "Hand in Story = soft launch.", fake1: "App beta only.", fake1Ex: "Our soft launch is v0.1.", fake2: "Friends-only relationship.", fake2Ex: "We're soft-launched—no parents.", fake3: "Trying things casually.", fake3Ex: "Soft launch the hobby."},
+            {word: "Hard launch", real: "Full, unmistakable reveal.", realEx: "Couple grid post = hard launch.", fake1: "Corporate release only.", fake1Ex: "Q4 hard launch.", fake2: "Moving in together.", fake2Ex: "Keys = hard launch.", fake3: "Engaged/married only.", fake3Ex: "Ring = hard launch."},
+            {word: "Main character energy", real: "Lead-role presence; confident focus.", realEx: "She entered with main character energy and snacks.", fake1: "Literal acting lead.", fake1Ex: "Got main character in Macbeth.", fake2: "Narcissism only.", fake2Ex: "Selfies = MCE.", fake3: "New manager aura.", fake3Ex: "Promotion = main character."},
+            {word: "NPC", real: "Unoriginal/scripted behavior (from gaming).", realEx: "Corporate replies = NPC mode.", fake1: "Non-peaceful communication.", fake1Ex: "Stop that NPC talk.", fake2: "Mindfully calm person.", fake2Ex: "He's zen—total NPC.", fake3: "Not present in chat.", fake3Ex: "She's NPC today."},
+            {word: "Ratio", real: "Replies overwhelm likes—bad take.", realEx: "Hot take got ratioed fast.", fake1: "Screen aspect ratio.", fake1Ex: "Shoot 16:9 or get ratioed.", fake2: "Budget split.", fake2Ex: "Marketing took a bad ratio.", fake3: "Comment-to-view rate.", fake3Ex: "Low ratio hurts reach."},
+            {word: "Let him cook", real: "Give space; let the idea develop.", realEx: "Pitch is weird—let him cook.", fake1: "Literally in the kitchen.", fake1Ex: "Shhh, let him cook dinner.", fake2: "Set him up to fail.", fake2Ex: "Boss said cook the blame.", fake3: "Stall for time.", fake3Ex: "We cooked till legal joined."},
+            {word: "Valid", real: "Solid; legit; reasonable.", realEx: "That workaround is valid.", fake1: "Legally binding only.", fake1Ex: "Is this contract valid?", fake2: "True but not good.", fake2Ex: "Messy yet valid.", fake3: "Fact-checked.", fake3Ex: "Now it's valid data."},
+            {word: "Gatekeep", real: "Withhold info to keep it exclusive.", realEx: "Don't gatekeep the macro.", fake1: "Literally guard a door.", fake1Ex: "She gatekeeps lobby access.", fake2: "Keep secrets for fun.", fake2Ex: "We gatekeep brunch spots.", fake3: "Moderate a forum.", fake3Ex: "He gatekeeps comments."},
+            {word: "Girlboss", real: "Once empowering; now often ironic/snarky.", realEx: "She girlbossed the offsite.", fake1: "Manager of only women.", fake1Ex: "She's a girlboss of girls.", fake2: "A stationery brand.", fake2Ex: "Bought a Girlboss planner.", fake3: "Any successful woman.", fake3Ex: "Doctor = girlboss."},
+            {word: "Slaps", real: "Is excellent (esp. music/food).", realEx: "This playlist slaps.", fake1: "A quirky goodbye.", fake1Ex: "Gotta run—slaps.", fake2: "Physical hit.", fake2Ex: "That pasta slapped me.", fake3: "High tempo only.", fake3Ex: "It slaps at 140 BPM."},
+            {word: "IYKYK", real: "'If you know, you know.'", realEx: "Back-alley tacos—IYKYK.", fake1: "If you're kidding…", fake1Ex: "IYKYK, it's a joke.", fake2: "If you're okay…", fake2Ex: "Hospital replied IYKYK.", fake3: "Invite-only event.", fake3Ex: "VIP is IYKYK."},
+            {word: "The ick", real: "Sudden turn-off toward someone.", realEx: "Got the ick when he clapped at landing.", fake1: "General nausea.", fake1Ex: "Out sick—the ick.", fake2: "Mild annoyance.", fake2Ex: "Chewing gum gives me ick.", fake3: "Temporary mood.", fake3Ex: "Morning ick; coffee fixes."},
+            {word: "Situationship", real: "More than friends; not official.", realEx: "Netflix shared, labels not—situationship.", fake1: "PR couple.", fake1Ex: "Album drop situationship.", fake2: "Long-distance.", fake2Ex: "It's a situationship—Tokyo/DC.", fake3: "On-again/off-again.", fake3Ex: "Classic situationship arc."},
+            {word: "W", real: "Shorthand for 'win.'", realEx: "Secured the venue—big W.", fake1: "West.", fake1Ex: "Headed W on I-66.", fake2: "'Wow.'", fake2Ex: "W! That rule is wild.", fake3: "Wish.", fake3Ex: "Drop a W for luck."},
+            {word: "L", real: "Shorthand for 'loss.'", realEx: "Forgot to save—huge L.", fake1: "Like.", fake1Ex: "Smash that L.", fake2: "Roman numeral 50.", fake2Ex: "We scored an L.", fake3: "Learner/rookie.", fake3Ex: "New hire wears the L."}
+        ];
+
+        // App State
+        let users = JSON.parse(localStorage.getItem('rizzlerUsers') || '[]');
+        let currentUser = null;
+        let currentWordIndex = 0;
+        let answered = false;
+
+        // Initialize
+        function init() {
+            loadUserList();
+        }
+
+        function loadUserList() {
+            const container = document.getElementById('userListContainer');
+            if (users.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; margin-bottom: 20px;">No users yet. Create one to get started!</p>';
+            } else {
+                const html = '<h2 style="margin-bottom: 20px;">Select a User</h2><div class="user-list">' +
+                    users.map(user => `
+                        <div class="user-card" onclick="selectUser('${user.nickname}')">
+                            <h3>${user.nickname}</h3>
+                            <p>${user.fullName}</p>
+                            <p>${user.identity}</p>
+                        </div>
+                    `).join('') +
+                    '</div>';
+                container.innerHTML = html;
+            }
+        }
+
+        function showNewUserForm() {
+            document.getElementById('userListContainer').style.display = 'none';
+            document.getElementById('newUserForm').style.display = 'block';
+        }
+
+        function cancelNewUser() {
+            document.getElementById('userListContainer').style.display = 'block';
+            document.getElementById('newUserForm').style.display = 'none';
+        }
+
+        function createUser() {
+            const fullName = document.getElementById('fullName').value.trim();
+            const identity = document.getElementById('identity').value;
+            const nickname = document.getElementById('nickname').value.trim();
+
+            if (!fullName || !nickname) {
+                alert('Please fill in all fields!');
+                return;
+            }
+
+            const user = {
+                fullName,
+                identity,
+                nickname,
+                boomerScore: 0,
+                zoomerScore: 0,
+                correctWords: [],
+                incorrectWords: [],
+                wordHistory: {}
+            };
+
+            users.push(user);
+            localStorage.setItem('rizzlerUsers', JSON.stringify(users));
+            
+            selectUser(nickname);
+        }
+
+        function selectUser(nickname) {
+            currentUser = users.find(u => u.nickname === nickname);
+            currentWordIndex = 0;
+            
+            document.getElementById('userSetup').classList.remove('active');
+            document.getElementById('quizArea').classList.add('active');
+            
+            updateMeters();
+            showNextWord();
+        }
+
+        function switchUser() {
+            document.getElementById('quizArea').classList.remove('active');
+            document.getElementById('userSetup').classList.add('active');
+            
+            document.getElementById('userListContainer').style.display = 'block';
+            document.getElementById('newUserForm').style.display = 'none';
+            
+            loadUserList();
+        }
+
+        function showNextWord() {
+            answered = false;
+            
+            // Get all words
+            const allWords = slangDatabase.map((_, i) => i);
+            
+            // Sort: unanswered first, then by history
+            allWords.sort((a, b) => {
+                const aStatus = currentUser.wordHistory[a] || 'unanswered';
+                const bStatus = currentUser.wordHistory[b] || 'unanswered';
+                
+                const priority = { unanswered: 0, incorrect: 1, correct: 2 };
+                return priority[aStatus] - priority[bStatus];
+            });
+            
+            // Find next word to show
+            currentWordIndex = allWords[0];
+            
+            displayWord();
+        }
+
+        function displayWord() {
+            const word = slangDatabase[currentWordIndex];
+            document.getElementById('wordDisplay').textContent = word.word;
+            
+            // Create choices array with 4 options
+            const choices = [
+                { def: word.real, ex: word.realEx, correct: true },
+                { def: word.fake1, ex: word.fake1Ex, correct: false },
+                { def: word.fake2, ex: word.fake2Ex, correct: false },
+                { def: word.fake3, ex: word.fake3Ex, correct: false }
+            ];
+            
+            // Randomize
+            for (let i = choices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [choices[i], choices[j]] = [choices[j], choices[i]];
+            }
+            
+            // Display choices
+            const container = document.getElementById('choicesContainer');
+            container.innerHTML = choices.map((choice, index) => `
+                <div class="choice" onclick="checkAnswer(${index}, ${choice.correct})">
+                    <div class="choice-def">${choice.def}</div>
+                    <div class="choice-example">"${choice.ex}"</div>
+                </div>
+            `).join('');
+        }
+
+        function previousWord() {
+            answered = false;
+            currentWordIndex = (currentWordIndex - 1 + slangDatabase.length) % slangDatabase.length;
+            displayWord();
+        }
+
+        function nextWord() {
+            answered = false;
+            currentWordIndex = (currentWordIndex + 1) % slangDatabase.length;
+            displayWord();
+        }
+
+        function checkAnswer(index, isCorrect) {
+            if (answered) return;
+            answered = true;
+            
+            const choices = document.querySelectorAll('.choice');
+            const previousStatus = currentUser.wordHistory[currentWordIndex];
+            
+            if (isCorrect) {
+                choices[index].classList.add('correct');
+                playZoomSound();
+                
+                // Handle scoring based on previous attempts
+                if (previousStatus === 'incorrect') {
+                    // Was wrong, now right - decrease boomer by 10, increase zoomer by 1
+                    currentUser.boomerScore = Math.max(0, currentUser.boomerScore - 10);
+                    currentUser.zoomerScore += 1;
+                } else if (previousStatus !== 'correct') {
+                    // First time correct - add 1 point
+                    currentUser.zoomerScore += 1;
+                }
+                
+                currentUser.wordHistory[currentWordIndex] = 'correct';
+                animateMeter('zoomer');
+            } else {
+                choices[index].classList.add('incorrect');
+                playBoomSound();
+                choices.forEach((choice, i) => {
+                    if (choice.textContent.includes(slangDatabase[currentWordIndex].real)) {
+                        choices[i].classList.add('correct');
+                    }
+                });
+                
+                // Handle scoring based on previous attempts
+                if (previousStatus === 'correct') {
+                    // Was right, now wrong - decrease zoomer by 1, increase boomer by 10
+                    currentUser.zoomerScore = Math.max(0, currentUser.zoomerScore - 1);
+                    currentUser.boomerScore += 10;
+                } else if (previousStatus !== 'incorrect') {
+                    // First time incorrect - add 10 points
+                    currentUser.boomerScore += 10;
+                }
+                
+                currentUser.wordHistory[currentWordIndex] = 'incorrect';
+                animateMeter('boomer');
+            }
+            
+            updateMeters();
+            saveUsers();
+        }
+
+        function updateMeters() {
+            const totalScore = currentUser.boomerScore + currentUser.zoomerScore || 1;
+            const boomerPercent = (currentUser.boomerScore / totalScore) * 100;
+            const zoomerPercent = (currentUser.zoomerScore / totalScore) * 100;
+            
+            document.getElementById('boomerBar').style.width = boomerPercent + '%';
+            document.getElementById('zoomerBar').style.width = zoomerPercent + '%';
+            document.getElementById('boomerScore').textContent = currentUser.boomerScore;
+            document.getElementById('zoomerScore').textContent = currentUser.zoomerScore;
+        }
+
+        function animateMeter(type) {
+            const visual = document.getElementById(type + 'Visual');
+            visual.classList.add('active');
+            setTimeout(() => visual.classList.remove('active'), 500);
+        }
+
+        // Sound effects using Web Audio API
+        function playZoomSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Rising tone
+            oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.2);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+
+        function playBoomSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Descending bass tone
+            oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(50, audioContext.currentTime + 0.3);
+            oscillator.type = 'sawtooth';
+            
+            gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        function showLeaderboard() {
+            document.getElementById('quizArea').classList.remove('active');
+            document.getElementById('leaderboard').classList.add('active');
+            
+            // Sort users
+            const boomerLeaders = [...users].sort((a, b) => b.boomerScore - a.boomerScore);
+            const zoomerLeaders = [...users].sort((a, b) => b.zoomerScore - a.zoomerScore);
+            
+            // Display boomers
+            document.getElementById('boomersList').innerHTML = boomerLeaders.map((user, i) => `
+                <div class="leaderboard-item">
+                    <span class="rank">#${i + 1}</span>
+                    <div class="user-info">
+                        <div class="user-name">${user.nickname}</div>
+                        <div class="user-identity">${user.identity}</div>
+                    </div>
+                    <span class="score">${user.boomerScore}</span>
+                </div>
+            `).join('') || '<p style="text-align: center; color: #666;">No scores yet</p>';
+            
+            // Display zoomers
+            document.getElementById('zoomersList').innerHTML = zoomerLeaders.map((user, i) => `
+                <div class="leaderboard-item">
+                    <span class="rank">#${i + 1}</span>
+                    <div class="user-info">
+                        <div class="user-name">${user.nickname}</div>
+                        <div class="user-identity">${user.identity}</div>
+                    </div>
+                    <span class="score">${user.zoomerScore}</span>
+                </div>
+            `).join('') || '<p style="text-align: center; color: #666;">No scores yet</p>';
+        }
+
+        function backToQuiz() {
+            document.getElementById('leaderboard').classList.remove('active');
+            document.getElementById('quizArea').classList.add('active');
+        }
+
+        function saveUsers() {
+            localStorage.setItem('rizzlerUsers', JSON.stringify(users));
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
